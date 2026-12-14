@@ -4,6 +4,27 @@ const { PGlite } = require("@electric-sql/pglite");
 const request = require("supertest");
 const { createApp } = require("./server");
 
+test("a new development database requires explicitly configured admin credentials", async (t) => {
+  const db = new PGlite();
+  t.after(() => db.close());
+  const pool = {
+    query: (sql, params) => params ? db.query(sql, params) : db.exec(sql),
+  };
+  const env = {};
+  const { app, initialize } = createApp({ pool, env });
+
+  await assert.rejects(() => initialize(), /ADMIN_EMAIL and a strong ADMIN_PASSWORD/);
+  assert.equal(Number((await db.query("SELECT COUNT(*) AS count FROM users")).rows[0].count), 0);
+
+  env.ADMIN_EMAIL = "admin@example.test";
+  env.ADMIN_PASSWORD = "UniqueExample123";
+  await initialize();
+  await request(app).post("/api/login").send({
+    email: env.ADMIN_EMAIL,
+    password: env.ADMIN_PASSWORD,
+  }).expect(200);
+});
+
 test("PostgreSQL storefront, verified guest claims and account recovery", async (t) => {
   const db = new PGlite();
   const pool = {

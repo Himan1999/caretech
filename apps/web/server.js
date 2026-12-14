@@ -185,47 +185,22 @@ function createApp({ pool, mailer, env = process.env }) {
       ? JSON.parse(fs.readFileSync(seedPath, "utf8"))
       : null;
     if (Number((await query("SELECT COUNT(*) AS count FROM Users"))[0].count) === 0) {
-      let users;
-      if (env.NODE_ENV === "production") {
-        const email = normalizeEmail(env.ADMIN_EMAIL);
-        const password = env.ADMIN_PASSWORD;
-        if (!validEmail(email) || !validPassword(password) || password.length < 12)
-          throw new Error(
-            "Set ADMIN_EMAIL and a strong ADMIN_PASSWORD of at least 12 characters to create the first administrator.",
-          );
-        users = [
-          {
-            id: crypto.randomUUID(),
-            name: "Eldavise Admin",
-            email,
-            pass: hash(password),
-            role: "admin",
-          },
-        ];
-      } else {
-        users = old?.users?.length
-          ? old.users
-          : [
-            {
-              id: "admin",
-              name: "Eldavise Admin",
-              email: "admin@eldavise.local",
-              pass: hash("admin123"),
-              role: "admin",
-            },
-          ];
-      }
-      for (const user of users)
-        await execute(
-          "INSERT INTO Users (Id, Name, Email, PasswordHash, Role) VALUES (@id, @name, @email, @pass, @role)",
-          {
-            id: user.id,
-            name: user.name,
-            email: user.email,
-            pass: user.pass,
-            role: user.role,
-          },
+      const email = normalizeEmail(env.ADMIN_EMAIL);
+      const password = env.ADMIN_PASSWORD;
+      if (!validEmail(email) || !validPassword(password) || password.length < 12)
+        throw new Error(
+          "Set ADMIN_EMAIL and a strong ADMIN_PASSWORD of at least 12 characters to create the first administrator.",
         );
+      await execute(
+        "INSERT INTO Users (Id, Name, Email, PasswordHash, Role) VALUES (@id, @name, @email, @pass, @role)",
+        {
+          id: crypto.randomUUID(),
+          name: "Eldavise Admin",
+          email,
+          pass: hash(password),
+          role: "admin",
+        },
+      );
     }
     if (Number((await query("SELECT COUNT(*) AS count FROM Services"))[0].count) === 0) {
       const services = old?.services || [

@@ -51,6 +51,8 @@ $env:PORT = "3000"
 $env:SECRET = "replace-with-a-long-random-secret"
 $env:APP_URL = "http://localhost:3000"
 $env:DATABASE_URL = "postgresql://USER:PASSWORD@HOST:5432/DATABASE"
+$env:ADMIN_EMAIL = "admin@example.com"
+$env:ADMIN_PASSWORD = "ReplaceWithUniquePassword123"
 $env:SMTP_HOST = "smtp.example.com"
 $env:SMTP_PORT = "587"
 $env:SMTP_SECURE = "false"
@@ -71,8 +73,11 @@ Open [http://localhost:3000](http://localhost:3000) in a browser.
 
 The server connects to PostgreSQL, creates the schema, seeds empty tables from
 `data.json`, and then starts the Express application. Seeding occurs only when
-the corresponding tables are empty. Production uses a separately configured
-administrator instead of the bundled development account.
+the corresponding tables are empty. A new database requires an administrator
+configured through `ADMIN_EMAIL` and `ADMIN_PASSWORD`; no default account is
+provided. The password must be at least 12 characters and contain uppercase,
+lowercase, and a number. Remove `ADMIN_PASSWORD` from the environment after
+initialization and a successful admin login.
 
 ## Configuration
 
@@ -82,8 +87,8 @@ administrator instead of the bundled development account.
 | `PORT` | `3000` | HTTP port for the Express server |
 | `SECRET` | `change-me-before-going-live` | HMAC secret used to sign authentication tokens |
 | `APP_URL` | `http://localhost:3000` | Public base URL used in email links |
-| `ADMIN_EMAIL` | Not set | Email for the first administrator when initializing an empty production database |
-| `ADMIN_PASSWORD` | Not set | Password for the first administrator when initializing an empty production database |
+| `ADMIN_EMAIL` | Not set | Email for the first administrator when initializing an empty database |
+| `ADMIN_PASSWORD` | Not set | Password for the first administrator when initializing an empty database |
 | `DATABASE_URL` | Not set | PostgreSQL connection URL; required |
 | `SMTP_HOST` | Not set | SMTP server hostname for password reset and guest verification |
 | `SMTP_PORT` | `587` | SMTP server port |
@@ -204,7 +209,7 @@ Authorization: Bearer <token>
 .
 ├── apps/
 │   └── web/
-│       ├── data.json  # Development account and example service/product seed data
+│       ├── data.json  # Example service/product seed data
 │       ├── schema.sql # PostgreSQL schema
 │       ├── server.js  # Express server, authentication, API, and database access
 │       └── public/    # Browser application pages and assets
@@ -222,8 +227,7 @@ See [docs/architecture.md](docs/architecture.md) for how the app is organized an
 - Keep database connection details outside source control where possible.
 - Passwords are stored as salted `scrypt` hashes; the original passwords cannot be recovered from the stored values.
 - Use HTTPS and a production-grade secret-management solution when deploying publicly.
-- Review `apps/web/data.json` before publishing. The bundled development account
-  is not created in production, and the sample catalogue must be reviewed.
+- Review `apps/web/data.json` before publishing; the sample catalogue must be reviewed.
 
 ## Development
 
