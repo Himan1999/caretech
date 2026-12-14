@@ -2,9 +2,10 @@
 
 The repository keeps the existing Express application together under `apps/web`:
 
-- `server.js` serves the static browser pages, exposes the API, and connects to SQL Server.
+- `server.js` serves the static browser pages, exposes the API, and connects to PostgreSQL.
+- `schema.sql` initializes new PostgreSQL databases.
 - `public/` contains the customer and administrator pages.
-- `data.json` provides seed data for empty SQL Server tables.
+- `data.json` provides example catalogue data for empty PostgreSQL tables.
 
 The root `package.json` remains the single dependency and script entry point, so install and run commands stay the same:
 

@@ -1574,7 +1574,7 @@
       </div>
       <div class="footer-links">
         <h3>Need help?</h3>
-        <span>hello@eldavise.local</span><span>Mon-Fri, 9am-6pm</span
+        <span>Contact details coming soon</span><span>Mon-Fri, 9am-6pm</span
         ><span>At home and online</span>
       </div>
       <div class="footer-bottom">
@@ -1585,6 +1585,13 @@
     <script>
       const $ = (s) => document.querySelector(s);
       const ST = ["New", "Confirmed", "In progress", "Completed", "Cancelled"];
+      const initialParams = new URLSearchParams(location.search);
+      const incomingClaim = new URLSearchParams(location.hash.slice(1)).get("claim");
+      if (incomingClaim) {
+        sessionStorage.setItem("guestClaimToken", incomingClaim);
+        initialParams.set("view", "claim");
+        history.replaceState({}, "", location.pathname + "?" + initialParams);
+      }
       const viewFromUrl = () => {
         const params = new URLSearchParams(location.search);
         return params.has("reset") ? "reset" : params.get("view") || "services";
@@ -2175,18 +2182,18 @@
     ${cart.map((c, i) => `<div class="row"><span>${esc(item(c)?.name || "Unavailable item")} × ${c.qty}</span><span>${money((item(c)?.price || 0) * c.qty)} <button class="ghost" onclick="cart.splice(${i},1);saveCart()">Remove</button></span></div>`).join("")}
     <div class="row"><b>Total</b><b>${money(total())}</b></div>
     <h3>Service visit and delivery details</h3>
-    ${!tok && cart.some((c) => c.type !== "service") ? '<p class="lead">Please log in to purchase accessories. Service appointments can be booked without an account.</p><button onclick="navigatePage(\'login\')">Log in to continue</button>' : `<div class="form booking-form">${tok ? "" : '<label for="guestName">Your name</label><input id="guestName" autocomplete="name" placeholder="Full name"><label for="guestEmail">Email for appointment details</label><input id="guestEmail" type="email" autocomplete="email" placeholder="you@example.com">'}<label for="phone">Phone number</label><input id="phone" type="tel" autocomplete="tel" value="${esc(me?.phone || "")}" placeholder="Number we can call about your visit"><label for="addr">Service address</label><input id="addr" autocomplete="street-address" placeholder="Address"><label for="date">Preferred visit date</label><input id="date" type="date"><label for="notes">Notes (optional)</label><textarea id="notes" rows="3" placeholder="Device model or anything the technician should know"></textarea>${tok ? "" : '<p class="lead">No account is needed to book. Create or sign into an account later to track this appointment.</p>'}<button onclick="order()">${tok ? "Place order (pay on visit or delivery)" : "Book service as guest"}</button></div>`}`,
+    ${!tok && cart.some((c) => c.type !== "service") ? '<p class="lead">Please log in to purchase accessories. Service appointments can be booked without an account.</p><button onclick="navigatePage(\'login\')">Log in to continue</button>' : `<div class="form booking-form">${tok ? "" : '<label for="guestName">Your name</label><input id="guestName" autocomplete="name" placeholder="Full name"><label for="guestEmail">Email for appointment details</label><input id="guestEmail" type="email" autocomplete="email" placeholder="you@example.com">'}<label for="phone">Phone number</label><input id="phone" type="tel" autocomplete="tel" value="${esc(me?.phone || "")}" placeholder="Number we can call about your visit"><label for="addr">Service address</label><input id="addr" autocomplete="street-address" placeholder="Address"><label for="date">Preferred visit date</label><input id="date" type="date"><label for="notes">Notes (optional)</label><textarea id="notes" rows="3" placeholder="Device model or anything the technician should know"></textarea>${tok ? "" : '<p class="lead">No account is needed to book. To track it later, sign in and verify your email.</p>'}<button onclick="order()">${tok ? "Place order (pay on visit or delivery)" : "Book service as guest"}</button></div>`}`,
 
         "guest-confirmation": () =>
           guestOrderResult
-            ? `<section class="notice-panel"><span class="eyebrow">Appointment booked</span><h1>Your service is scheduled.</h1><p class="lead">Booking reference: <b>${esc(guestOrderResult.id)}</b></p><p>We have the appointment details for ${esc(guestOrderResult.customer)} at ${esc(guestOrderResult.address)} on ${esc(guestOrderResult.date)}. We can contact you at ${esc(guestOrderResult.phone)}.</p><p>To track this appointment online, create an account or sign in using <b>${esc(guestOrderResult.email)}</b>. The booking will appear in your account.</p><div class="auth-actions"><button onclick="guestTrackingPage('register')">Create account to track</button><button class="ghost" onclick="guestTrackingPage('login')">Already have an account? Log in</button><button class="text-button" onclick="navigatePage('services')">Back to services</button></div></section>`
+            ? `<section class="notice-panel"><span class="eyebrow">Appointment booked</span><h1>Your service is scheduled.</h1><p class="lead">Booking reference: <b>${esc(guestOrderResult.id)}</b></p><p>We have the appointment details for ${esc(guestOrderResult.customer)} at ${esc(guestOrderResult.address)} on ${esc(guestOrderResult.date)}. We can contact you at ${esc(guestOrderResult.phone)}.</p><p>To track this appointment online, create an account or sign in using <b>${esc(guestOrderResult.email)}</b>, then verify your email from My orders.</p><div class="auth-actions"><button onclick="guestTrackingPage('register')">Create account to track</button><button class="ghost" onclick="guestTrackingPage('login')">Already have an account? Log in</button><button class="text-button" onclick="navigatePage('services')">Back to services</button></div></section>`
             : "<h1>No guest booking to show</h1><button onclick=\"navigatePage('services')\">Browse services</button>",
 
         login: () =>
           `<section class="auth-shell"><div class="auth-art">${image("s3", "A person using a smartphone", "auth-art-image")}<div class="auth-art-content"><span class="eyebrow">Welcome back</span><h2>Your tech, taken care of.</h2><p>Keep your bookings, support history and device details in one calm, convenient place.</p></div><div class="auth-points"><span><b>✓</b> Track every service visit</span><span><b>✓</b> Reorder useful accessories</span><span><b>✓</b> Get help without the jargon</span></div></div><div class="auth-form"><span class="eyebrow">Eldavise account</span><h1>Sign in and get sorted.</h1><p class="lead">Access your orders and book your next visit.</p><div class="form"><label for="em">Email address</label><input id="em" type="email" value="${esc(registrationEmail)}" placeholder="you@example.com" oninput="checkAccountEmail(); validateEmailField('em','loginEmailError')"><small id="loginEmailError" class="field-error"></small><label for="pw">Password</label><input id="pw" type="password" placeholder="Your password" oninput="$('#loginPasswordError').textContent = ''"><small id="loginPasswordError" class="field-error"></small><button onclick="authGo('login')">Log in to Eldavise</button><button class="text-button" onclick="go('forgot')">Forgot password?</button><button class="text-button" onclick="go('register')">Create a new account</button></div><p class="auth-note">Your details stay private and are only used to manage your Eldavise orders.</p></div></section>`,
 
         register: () =>
-          `<section class="auth-shell"><div class="auth-art">${image("s3", "A person using a smartphone", "auth-art-image")}<div class="auth-art-content"><span class="eyebrow">Join Eldavise</span><h2>Get your tech, taken care of.</h2><p>Create an account to book services, manage orders, and keep your support history in one place.</p></div><div class="auth-points"><span><b>✓</b> Track every service visit</span><span><b>✓</b> Reorder useful accessories</span><span><b>✓</b> Get help without the jargon</span></div></div><div class="auth-form"><span class="eyebrow">Eldavise account</span><h1>Create your account.</h1><p class="lead">Set up your account in a few seconds.</p><div class="form"><label for="regName">Full name</label><input id="regName" placeholder="Your name"><label for="regEmail">Email address</label><input id="regEmail" type="email" value="${esc(registrationEmail)}" placeholder="you@example.com" oninput="validateEmailField('regEmail','registerEmailError')"><small id="registerEmailError" class="field-error"></small><label for="regPassword">Password</label><input id="regPassword" type="password" placeholder="8+ characters, uppercase, lowercase, number" oninput="validatePasswordField('regPassword','registerPasswordError'); validateMatchField()"><small id="registerPasswordError" class="field-error"></small><label for="regConfirm">Confirm password</label><input id="regConfirm" type="password" placeholder="Repeat your password" oninput="validateMatchField()"><small id="registerConfirmError" class="field-error"></small><button onclick="registerAccount()">Create Eldavise account</button><button class="text-button" onclick="go('login')">Already have an account? Log in</button></div></div></section>`,
+          `<section class="auth-shell"><div class="auth-art">${image("s3", "A person using a smartphone", "auth-art-image")}<div class="auth-art-content"><span class="eyebrow">Join Eldavise</span><h2>Get your tech, taken care of.</h2><p>Create an account to book services, manage orders, and keep your support history in one place.</p></div><div class="auth-points"><span><b>✓</b> Track every service visit</span><span><b>✓</b> Reorder useful accessories</span><span><b>✓</b> Get help without the jargon</span></div></div><div class="auth-form"><span class="eyebrow">Eldavise account</span><h1>Create your account.</h1><p class="lead">Set up your account in a few seconds.</p><div class="form"><label for="regName">Full name</label><input id="regName" placeholder="Your name"><label for="regEmail">Email address</label><input id="regEmail" type="email" value="${esc(registrationEmail)}" placeholder="you@example.com" oninput="checkRegisterEmail(); validateEmailField('regEmail','registerEmailError')"><small id="registerEmailError" class="field-error"></small><label for="regPassword">Password</label><input id="regPassword" type="password" placeholder="8+ characters, uppercase, lowercase, number" oninput="validatePasswordField('regPassword','registerPasswordError'); validateMatchField()"><small id="registerPasswordError" class="field-error"></small><label for="regConfirm">Confirm password</label><input id="regConfirm" type="password" placeholder="Repeat your password" oninput="validateMatchField()"><small id="registerConfirmError" class="field-error"></small><button onclick="registerAccount()">Create Eldavise account</button><button class="text-button" onclick="go('login')">Already have an account? Log in</button></div></div></section>`,
 
         forgot: () =>
           `<section class="auth-shell"><div class="auth-art">${image("s3", "A person using a smartphone", "auth-art-image")}<div class="auth-art-content"><span class="eyebrow">Account recovery</span><h2>We can help you get back in.</h2><p>Enter the email address on your Eldavise account and we will send a secure reset link.</p></div></div><div class="auth-form"><span class="eyebrow">Eldavise account</span><h1>Forgot your password?</h1><p class="lead">We will send a one-time reset link to the email address on your account.</p><div class="form"><label for="resetEmail">Email address</label><input id="resetEmail" type="email" placeholder="you@example.com" oninput="validateEmailField('resetEmail','resetEmailError')"><small id="resetEmailError" class="field-error"></small><button onclick="sendResetLink()">Send reset link</button><button class="text-button" onclick="go('login')">Back to login</button></div><p class="auth-note">The reset link expires after one hour and can only be used once.</p></div></section>`,
@@ -2194,8 +2201,11 @@
         reset: () =>
           `<section class="auth-shell"><div class="auth-art">${image("s3", "A person using a smartphone", "auth-art-image")}<div class="auth-art-content"><span class="eyebrow">Password recovery</span><h2>Choose a new password.</h2><p>Set a fresh password for your Eldavise account and get back to what you need.</p></div></div><div class="auth-form"><span class="eyebrow">Eldavise account</span><h1>Reset your password.</h1><p class="lead">Your reset link is valid for one hour and can only be used once.</p><div class="form"><label for="newPw">New password</label><input id="newPw" type="password" placeholder="8+ characters, uppercase, lowercase, number" oninput="validatePasswordField('newPw','resetPasswordError'); validateMatchField('newPw','confirmPw','resetConfirmError')"><small id="resetPasswordError" class="field-error"></small><label for="confirmPw">Confirm new password</label><input id="confirmPw" type="password" placeholder="Repeat your password" oninput="validateMatchField('newPw','confirmPw','resetConfirmError')"><small id="resetConfirmError" class="field-error"></small><button onclick="resetPassword()">Save new password</button></div></div></section>`,
 
+        claim: () =>
+          `<section class="notice-panel"><h1>Verify your email</h1>${sessionStorage.getItem("guestClaimToken") ? tok ? `<p>Signed in as <b>${esc(me?.email)}</b>. Confirm to add guest bookings made with this email to this account.</p><button onclick="confirmGuestClaim()">Confirm email and add bookings</button><button class="text-button" onclick="logoutForClaim()">Use a different account</button>` : '<p>Sign in to the account that requested this verification link.</p><button onclick="go(\'login\')">Log in</button>' : '<p>This verification link is missing. Request a new one from My orders.</p>'}<p id="claimStatus" role="status"></p></section>`,
+
         orders: async () =>
-          `<h1>My orders</h1><p class="lead">Track your bookings, delivery details, and every Eldavise update.</p><div class="orders-layout"><section class="orders-main"><div class="stack">${ordersHtml(await api("/orders"), false)}</div></section><aside class="orders-notifications">${alertsHtml()}</aside></div>`,
+          `<h1>My orders</h1><p class="lead">Track your bookings, delivery details, and every Eldavise update.</p><div class="orders-layout"><section class="orders-main"><div class="notice-panel"><p>Booked as a guest? Verify your account email to add those bookings.</p><button onclick="requestGuestClaim()">Email me a verification link</button><p id="claimStatus" role="status"></p></div><div class="stack">${ordersHtml(await api("/orders"), false)}</div></section><aside class="orders-notifications">${alertsHtml()}</aside></div>`,
 
         admin: async () => {
           const [os, summary, users] = await Promise.all([
@@ -2277,6 +2287,33 @@
           flash(e.message);
         }
       }
+      async function requestGuestClaim() {
+        const status = $("#claimStatus");
+        status.textContent = "Sending verification email...";
+        try {
+          const result = await api("/guest-claims", "POST", {});
+          status.textContent = result.message;
+        } catch (e) {
+          status.textContent = e.message;
+        }
+      }
+      async function confirmGuestClaim() {
+        const status = $("#claimStatus");
+        try {
+          const result = await api("/guest-claims/confirm", "POST", {
+            token: sessionStorage.getItem("guestClaimToken"),
+          });
+          sessionStorage.removeItem("guestClaimToken");
+          go("orders");
+          flash(result.message);
+        } catch (e) {
+          status.textContent = e.message;
+        }
+      }
+      function logoutForClaim() {
+        logout();
+        go("claim");
+      }
       async function authGo(mode) {
         const email = $("#em").value.trim();
         if (!validateEmailField("em", "loginEmailError")) return;
@@ -2288,9 +2325,12 @@
           tok = localStorage.tok = d.token;
           me = d.user;
           localStorage.me = JSON.stringify(me);
+          const tracking = sessionStorage.getItem("pendingTrackingEmail");
           sessionStorage.removeItem("pendingTrackingEmail");
           registrationEmail = "";
-          if (me.role === "admin") navigatePage("admin");
+          if (sessionStorage.getItem("guestClaimToken")) location.href = "/index.html?view=claim";
+          else if (tracking) navigatePage("orders");
+          else if (me.role === "admin") navigatePage("admin");
           else navigatePage("services");
         } catch (e) {
           if (mode === "login" && e.message === "Wrong email or password")
@@ -2302,7 +2342,11 @@
       function checkAccountEmail() {
         clearTimeout(accountCheckTimer);
         const email = $("#em").value.trim();
-        if (!validEmail(email)) return;
+        const errorEl = $("#loginEmailError");
+        if (!validEmail(email)) {
+          errorEl.textContent = "";
+          return;
+        }
         accountCheckTimer = setTimeout(async () => {
           try {
             const status = await api(
@@ -2310,10 +2354,32 @@
             );
             if (!status.exists && $("#em").value.trim() === email) {
               registrationEmail = email;
-              go("register");
+              errorEl.textContent =
+                "No account found. Would you like to create one?";
+            } else {
+              errorEl.textContent = "";
+            }
+          } catch {
+            errorEl.textContent = "";
+          }
+        }, 100);
+      }
+      function checkRegisterEmail() {
+        clearTimeout(accountCheckTimer);
+        const email = $("#regEmail").value.trim();
+        if (!validEmail(email) || !/\.[a-z]{2,}$/i.test(email)) return;
+        accountCheckTimer = setTimeout(async () => {
+          try {
+            const status = await api(
+              "/account-status?email=" + encodeURIComponent(email),
+            );
+            const input = $("#regEmail");
+            if (status.exists && input && input.value.trim() === email) {
+              registrationEmail = email;
+              go("login");
             }
           } catch {}
-        }, 300);
+        }, 100);
       }
       function validateEmailField(inputId, errorId) {
         const input = $("#" + inputId),
@@ -2381,9 +2447,11 @@
           tok = localStorage.tok = d.token;
           me = d.user;
           localStorage.me = JSON.stringify(me);
+          const tracking = sessionStorage.getItem("pendingTrackingEmail");
           sessionStorage.removeItem("pendingTrackingEmail");
           registrationEmail = "";
-          navigatePage("services");
+          if (sessionStorage.getItem("guestClaimToken")) location.href = "/index.html?view=claim";
+          else navigatePage(tracking ? "orders" : "services");
         } catch (e) {
           if (e.message === "This email is already registered")
             $("#registerEmailError").textContent = e.message;
@@ -2597,6 +2665,400 @@
       }
       .admin-dashboard .activity-filters button.active {
         background: var(--admin-ink);
+      }
+    </style>
+    <style>
+      /* shadcn/ui (zinc) look for the admin dashboard */
+      body:has(.admin-dashboard) {
+        background: #f5f7f2;
+        font-family:
+          Inter,
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        font-size: 14px;
+        color: #17352f;
+        -webkit-font-smoothing: antialiased;
+      }
+      body:has(.admin-dashboard) header {
+        background: #fff;
+        backdrop-filter: none;
+        border-bottom: 1px solid #dbe5df;
+      }
+      .admin-dashboard {
+        --background: #f5f7f2;
+        --foreground: #17352f;
+        --card: #fff;
+        --muted: #e7f0eb;
+        --muted-foreground: #3f5a53;
+        --border: #dbe5df;
+        --primary: #176b5b;
+        --primary-foreground: #fff;
+        --accent: #e7f0eb;
+        --radius: 0.5rem;
+        --admin-ink: #176b5b;
+        --admin-gold: #f2a65a;
+        --admin-line: #dbe5df;
+        --line: #dbe5df;
+        --soft: #e7f0eb;
+        --mut: #3f5a53;
+        --ink: #17352f;
+        --acc: #176b5b;
+        --acc-dark: #0d5045;
+        --hi: #f2a65a;
+        font-family: inherit;
+        color: var(--foreground);
+      }
+      .admin-dashboard h1,
+      .admin-dashboard h2,
+      .admin-dashboard h3 {
+        font-family: inherit;
+        letter-spacing: -0.025em;
+        color: var(--foreground);
+      }
+      .admin-dashboard .admin-page-head h1 {
+        font-size: 30px;
+        font-weight: 700;
+      }
+      .admin-dashboard h2 {
+        font-size: 18px;
+        font-weight: 600;
+      }
+      .admin-dashboard .admin-breadcrumb,
+      .admin-dashboard .lead,
+      .admin-dashboard small {
+        color: var(--muted-foreground);
+        font-size: 13px;
+      }
+      .admin-dashboard .eyebrow {
+        color: var(--muted-foreground);
+        font-size: 13px;
+        font-weight: 500;
+        letter-spacing: 0;
+        text-transform: none;
+      }
+
+      /* Full-width layout */
+      main#app:has(.admin-dashboard) {
+        padding: 16px 20px 48px;
+      }
+      .admin-dashboard {
+        grid-template-columns: 230px minmax(0, 1fr);
+        gap: 20px;
+      }
+      .admin-dashboard main.admin-content {
+        max-width: none;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+      }
+      .admin-dashboard .admin-page-head {
+        margin-bottom: 16px;
+      }
+      @media (max-width: 900px) {
+        .admin-dashboard {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* Sidebar */
+      .admin-dashboard .admin-sidebar {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+        padding: 12px 8px;
+      }
+      .admin-dashboard .admin-sidebar h2 {
+        font-size: 15px;
+        font-weight: 600;
+        margin: 6px 10px 14px;
+      }
+      .admin-dashboard .admin-sidebar button {
+        background: transparent;
+        box-shadow: none;
+        color: #17352f;
+        font-size: 14px;
+        font-weight: 500;
+        padding: 8px 10px;
+        border-radius: calc(var(--radius) - 2px);
+        margin: 1px 0;
+      }
+      .admin-dashboard .admin-sidebar button:hover {
+        background: var(--accent);
+        color: var(--foreground);
+      }
+      .admin-dashboard .admin-sidebar button.active,
+      .admin-dashboard .admin-sidebar button.active:hover {
+        background: var(--accent);
+        color: var(--foreground);
+        font-weight: 600;
+      }
+
+      /* Buttons */
+      .admin-dashboard button {
+        background: var(--primary);
+        color: var(--primary-foreground);
+        border-radius: calc(var(--radius) - 2px);
+        font-size: 14px;
+        font-weight: 500;
+        padding: 8px 16px;
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+        transition: background 0.15s;
+      }
+      .admin-dashboard button:hover {
+        background: #0d5045;
+        transform: none;
+      }
+      .admin-dashboard button.ghost {
+        background: #fff;
+        color: var(--foreground);
+        border: 1px solid var(--border);
+      }
+      .admin-dashboard button.ghost:hover {
+        background: var(--accent);
+      }
+      .admin-dashboard button:focus-visible,
+      .admin-dashboard input:focus-visible,
+      .admin-dashboard select:focus-visible,
+      .admin-dashboard textarea:focus-visible {
+        outline: 2px solid #f2a65a;
+        outline-offset: 2px;
+      }
+
+      /* Inputs */
+      .admin-dashboard input,
+      .admin-dashboard select,
+      .admin-dashboard textarea {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: calc(var(--radius) - 2px);
+        padding: 8px 12px;
+        font-size: 14px;
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+      }
+      .admin-dashboard input::placeholder,
+      .admin-dashboard textarea::placeholder {
+        color: var(--muted-foreground);
+      }
+
+      /* Cards */
+      .admin-dashboard .status-metric,
+      .admin-dashboard .revenue-overview,
+      .admin-dashboard .overview-stat,
+      .admin-dashboard .pipeline-card,
+      .admin-dashboard .chart-card,
+      .admin-dashboard .dashboard-lower .chart-card,
+      .admin-dashboard .recent-activity,
+      .admin-dashboard .admin-table-wrap,
+      .admin-dashboard .admin-form {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: calc(var(--radius) + 4px);
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+      }
+      .admin-dashboard .admin-form {
+        padding: 20px;
+        margin-bottom: 20px;
+      }
+      .admin-dashboard .status-metric {
+        padding: 16px 20px;
+      }
+      .admin-dashboard .status-metric span {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--muted-foreground);
+      }
+      .admin-dashboard .status-metric b,
+      .admin-dashboard .overview-stat strong {
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+        color: var(--foreground);
+      }
+      .admin-dashboard .overview-stat-head {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--muted-foreground);
+      }
+      .admin-dashboard .revenue-overview h2 {
+        font-size: 30px;
+        font-weight: 700;
+      }
+
+      /* Charts */
+      .admin-dashboard .revenue-area-path {
+        fill: #176b5b;
+        fill-opacity: 0.12;
+      }
+      .admin-dashboard .revenue-stroke {
+        stroke: #176b5b;
+      }
+      .admin-dashboard .revenue-gridline {
+        stroke: var(--border);
+      }
+      .admin-dashboard .bar-fill,
+      .admin-dashboard .stat-spark i {
+        background: #176b5b;
+        border-radius: 4px;
+      }
+      .admin-dashboard .category-fill,
+      .admin-dashboard .channel-fill {
+        background: #f2a65a;
+        border-radius: 4px;
+      }
+      .admin-dashboard .stat-spark i {
+        opacity: 0.85;
+      }
+      .admin-dashboard .category-track {
+        background: var(--muted);
+      }
+      .admin-dashboard .pipeline-bar i:nth-child(1) {
+        background: #f2a65a;
+      }
+      .admin-dashboard .pipeline-bar i:nth-child(2) {
+        background: #176b5b;
+      }
+      .admin-dashboard .pipeline-bar i:nth-child(3) {
+        background: #0d5045;
+      }
+      .admin-dashboard .pipeline-bar i:nth-child(4) {
+        background: #8fb5aa;
+      }
+      .admin-dashboard .pipeline-bar i:nth-child(5) {
+        background: #c65a4a;
+      }
+
+      /* Segmented controls (tabs) */
+      .admin-dashboard .period-switch,
+      .admin-dashboard .activity-filters {
+        display: inline-flex;
+        gap: 2px;
+        padding: 4px;
+        background: var(--muted);
+        border-radius: calc(var(--radius) - 2px);
+        border: 0;
+      }
+      .admin-dashboard .period-switch button,
+      .admin-dashboard .activity-filters button {
+        background: transparent;
+        color: var(--muted-foreground);
+        box-shadow: none;
+        border: 0;
+        padding: 4px 12px;
+        font-size: 13px;
+      }
+      .admin-dashboard .period-switch button:hover,
+      .admin-dashboard .activity-filters button:hover {
+        background: transparent;
+        color: var(--foreground);
+      }
+      .admin-dashboard .period-switch button.active,
+      .admin-dashboard .activity-filters button.active {
+        background: #fff;
+        color: var(--foreground);
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+      }
+
+      /* Tables */
+      .admin-dashboard .admin-table,
+      .admin-dashboard .customer-table,
+      .admin-dashboard .activity-table {
+        font-size: 14px;
+      }
+      .admin-dashboard .admin-table th,
+      .admin-dashboard .customer-table th,
+      .admin-dashboard .activity-table th {
+        background: transparent;
+        color: var(--muted-foreground);
+        font-size: 13px;
+        font-weight: 500;
+        border-bottom: 1px solid var(--border);
+        height: 40px;
+      }
+      .admin-dashboard .admin-table td,
+      .admin-dashboard .customer-table td,
+      .admin-dashboard .activity-table td {
+        border-bottom: 1px solid var(--border);
+      }
+      .admin-dashboard .admin-table tbody tr:hover,
+      .admin-dashboard .customer-table tbody tr:hover,
+      .admin-dashboard .activity-table tbody tr:hover {
+        background: rgb(231 240 235 / 0.6);
+      }
+      .admin-dashboard .admin-table details summary {
+        color: var(--foreground);
+        font-weight: 500;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+
+      /* Badges */
+      .admin-dashboard .tag {
+        display: inline-flex;
+        align-items: center;
+        background: var(--primary);
+        color: var(--primary-foreground);
+        border: 1px solid transparent;
+        border-radius: 9999px;
+        padding: 2px 10px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      /* List rows */
+      .admin-dashboard .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: calc(var(--radius) + 2px);
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+        padding: 12px 16px;
+        margin-bottom: 8px;
+      }
+      @media (max-width: 900px) {
+        .admin-dashboard .admin-overview {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .admin-dashboard .overview-stats {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .admin-dashboard .dashboard-lower {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 700px) {
+        .admin-dashboard {
+          gap: 14px;
+        }
+        .admin-dashboard .admin-overview {
+          gap: 12px;
+        }
+        .admin-dashboard .revenue-head {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 12px;
+        }
+        .admin-dashboard .period-switch {
+          margin-top: 0;
+          max-width: 100%;
+        }
+        .admin-dashboard .dashboard-lower {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .admin-dashboard .status-metrics {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 10px;
+        }
+        .admin-dashboard .admin-sidebar button {
+          min-height: 42px;
+        }
       }
     </style>
   </body>
